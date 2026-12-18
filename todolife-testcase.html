@@ -1,0 +1,996 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TodoLife API — Bộ Test Case & Báo Cáo Kiểm Thử Postman</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          },
+          colors: {
+            postman: {
+              50: '#fff4ef',
+              100: '#ffe5d9',
+              500: '#ff6c37',
+              600: '#e85520',
+              700: '#c24113',
+            }
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    body { font-family: 'Inter', system-ui, sans-serif; }
+    code, pre, .font-mono { font-family: 'JetBrains Mono', monospace; }
+    .method-GET { background: #dcfce7; color: #15803d; border-color: #bbf7d0; }
+    .method-POST { background: #fef9c3; color: #a16207; border-color: #fef08a; }
+    .method-PUT { background: #dbeafe; color: #1d4ed8; border-color: #bfdbfe; }
+    .method-PATCH { background: #f3e8ff; color: #7e22ce; border-color: #e9d5ff; }
+    .method-DELETE { background: #fee2e2; color: #b91c1c; border-color: #fecaca; }
+    .dark .method-GET { background: rgba(21,128,61,0.2); color: #4ade80; border-color: rgba(74,222,128,0.3); }
+    .dark .method-POST { background: rgba(161,98,7,0.2); color: #facc15; border-color: rgba(250,204,21,0.3); }
+    .dark .method-PUT { background: rgba(29,78,216,0.2); color: #60a5fa; border-color: rgba(96,165,250,0.3); }
+    .dark .method-PATCH { background: rgba(126,34,206,0.2); color: #c084fc; border-color: rgba(192,132,252,0.3); }
+    .dark .method-DELETE { background: rgba(185,28,28,0.2); color: #f87171; border-color: rgba(248,113,113,0.3); }
+    ::-webkit-scrollbar { width: 8px; height: 8px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 9999px; }
+    .dark ::-webkit-scrollbar-thumb { background: #475569; }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-800 dark:bg-slate-950 dark:text-slate-100 min-h-screen transition-colors duration-200">
+  <!-- Top Navigation -->
+  <header class="sticky top-0 z-30 bg-white/90 dark:bg-slate-900/90 backdrop-blur border-b border-slate-200 dark:border-slate-800">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-4">
+      <div class="flex items-center gap-3 min-w-0">
+        <div class="w-10 h-10 rounded-xl bg-postman-500 text-white flex items-center justify-center font-bold shadow-sm shrink-0">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M9 12.75 11.25 15 15 9.75M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0Z" />
+          </svg>
+        </div>
+        <div class="min-w-0">
+          <h1 class="text-base sm:text-lg font-bold tracking-tight truncate">TodoLife API Test Suite</h1>
+          <p class="text-xs text-slate-500 dark:text-slate-400 truncate">Kiểm thử API bằng Postman • Ma Thị Thu Hà (K234060690)</p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2 sm:gap-3">
+        <span class="hidden md:inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 text-xs font-mono text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-slate-700">
+          <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
+          http://localhost:5000/api
+        </span>
+        <button id="exportCsvBtn" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-700 transition cursor-pointer">
+          Xuất CSV
+        </button>
+        <button id="themeToggle" class="p-2 rounded-lg bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 transition cursor-pointer" title="Đổi giao diện Sáng / Tối">
+          <svg id="sunIcon" class="w-4 h-4 hidden dark:block text-amber-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 3v2.25m6.364.386-1.591 1.591M21 12h-2.25m-.386 6.364-1.591-1.591M12 18.75V21m-4.773-4.227-1.591 1.591M5.25 12H3m4.227-4.773L5.636 5.636M15.75 12a3.75 3.75 0 1 1-7.5 0 3.75 3.75 0 0 1 7.5 0Z" />
+          </svg>
+          <svg id="moonIcon" class="w-4 h-4 block dark:hidden text-slate-600" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M21.752 15.002A9.72 9.72 0 0 1 18 15.75c-5.385 0-9.75-4.365-9.75-9.75 0-1.33.266-2.597.748-3.752A9.753 9.753 0 0 0 3 11.25C3 16.635 7.365 21 12.75 21a9.753 9.753 0 0 0 9.002-5.998Z" />
+          </svg>
+        </button>
+      </div>
+    </div>
+
+    <!-- Navigation Tabs -->
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex gap-1 overflow-x-auto border-t border-slate-100 dark:border-slate-800/80">
+      <button data-tab="testcases" class="tab-btn px-4 py-2.5 text-sm font-semibold border-b-2 border-postman-500 text-postman-600 dark:text-postman-500 whitespace-nowrap cursor-pointer">
+        Bộ Test Case (30)
+      </button>
+      <button data-tab="runner" class="tab-btn px-4 py-2.5 text-sm font-medium border-b-2 border-transparent text-slate-500 hover:text-slate-800 dark:text-slate-400 dark:hover:text-slate-200 whitespace-nowrap cursor-pointer">
+        Kết quả Collection Runner
+      </button>
+      <button data-tab="api" class="tab-btn px-4 py-2.5 text-sm font-medium border-b-2 border-transparent text-slate-500 hover:text-slate-800 dark:text-slate-400 dark:hover:text-slate-200 whitespace-nowrap cursor-pointer">
+        Tài liệu API TodoLife
+      </button>
+    </div>
+  </header>
+
+  <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6">
+    <!-- KPI Summary Cards -->
+    <section class="grid grid-cols-2 lg:grid-cols-5 gap-3 sm:gap-4">
+      <div class="bg-white dark:bg-slate-900 rounded-2xl p-4 border border-slate-200 dark:border-slate-800 shadow-xs">
+        <div class="text-xs font-medium text-slate-500 dark:text-slate-400">Tổng số Test Case</div>
+        <div class="mt-1 flex items-baseline justify-between">
+          <span id="statTotal" class="text-2xl font-extrabold">30</span>
+          <span class="text-xs text-slate-400">7 Bảng</span>
+        </div>
+      </div>
+      <div class="bg-white dark:bg-slate-900 rounded-2xl p-4 border border-slate-200 dark:border-slate-800 shadow-xs">
+        <div class="text-xs font-medium text-slate-500 dark:text-slate-400">Đã kiểm thử (Passed)</div>
+        <div class="mt-1 flex items-baseline justify-between">
+          <span id="statPassed" class="text-2xl font-extrabold text-emerald-600 dark:text-emerald-400">0</span>
+          <span class="text-xs font-medium text-emerald-600 dark:text-emerald-400" id="statPassRate">0%</span>
+        </div>
+      </div>
+      <div class="bg-white dark:bg-slate-900 rounded-2xl p-4 border border-slate-200 dark:border-slate-800 shadow-xs">
+        <div class="text-xs font-medium text-slate-500 dark:text-slate-400">Lỗi Assertion (Failed)</div>
+        <div class="mt-1 flex items-baseline justify-between">
+          <span id="statFailed" class="text-2xl font-extrabold text-rose-600 dark:text-rose-400">0</span>
+          <span class="text-xs text-rose-500">Thiếu field message</span>
+        </div>
+      </div>
+      <div class="bg-white dark:bg-slate-900 rounded-2xl p-4 border border-slate-200 dark:border-slate-800 shadow-xs">
+        <div class="text-xs font-medium text-slate-500 dark:text-slate-400">Valid / Invalid</div>
+        <div class="mt-1 flex items-baseline justify-between">
+          <span id="statValidInvalid" class="text-2xl font-extrabold text-sky-600 dark:text-sky-400">11 / 19</span>
+          <span class="text-xs text-slate-400">Phân loại</span>
+        </div>
+      </div>
+      <div class="col-span-2 lg:col-span-1 bg-white dark:bg-slate-900 rounded-2xl p-4 border border-slate-200 dark:border-slate-800 shadow-xs">
+        <div class="text-xs font-medium text-slate-500 dark:text-slate-400">Environment Postman</div>
+        <div class="mt-1 flex items-baseline justify-between">
+          <span class="text-base font-bold font-mono text-postman-600 dark:text-postman-500">TestTodoLife</span>
+          <span class="text-xs text-slate-400">JWT Bearer</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 1: TEST CASES -->
+    <section id="tab-testcases" class="tab-panel space-y-4">
+      <!-- Filter Toolbar -->
+      <div class="bg-white dark:bg-slate-900 rounded-2xl p-4 border border-slate-200 dark:border-slate-800 shadow-xs space-y-3">
+        <div class="flex flex-col md:flex-row gap-3">
+          <div class="relative flex-1">
+            <svg class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="m21 21-5.197-5.197m0 0A7.5 7.5 0 1 0 5.196 5.196a7.5 7.5 0 0 0 10.607 10.607Z" />
+            </svg>
+            <input id="searchInput" type="text" placeholder="Tìm theo mã TC (vd: TC_REG_01), endpoint, điều kiện hoặc kết quả mong đợi..." class="w-full pl-10 pr-4 py-2 text-sm rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 focus:outline-none focus:ring-2 focus:ring-postman-500/40 focus:border-postman-500" />
+          </div>
+          <div class="flex flex-wrap gap-2">
+            <select id="moduleFilter" class="px-3 py-2 text-sm rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 focus:outline-none focus:ring-2 focus:ring-postman-500/40">
+              <option value="ALL">Tất cả nhóm chức năng</option>
+              <option value="register">4.3.1 Đăng ký tài khoản (7)</option>
+              <option value="login">4.3.2 Đăng nhập hệ thống (5)</option>
+              <option value="tasks">4.3.3 Quản lý công việc - Tasks (12)</option>
+              <option value="goals">4.3.4 Quản lý mục tiêu - Goals (6)</option>
+            </select>
+            <select id="methodFilter" class="px-3 py-2 text-sm rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 focus:outline-none focus:ring-2 focus:ring-postman-500/40">
+              <option value="ALL">Mọi Method</option>
+              <option value="GET">GET</option>
+              <option value="POST">POST</option>
+              <option value="PUT">PUT</option>
+              <option value="DELETE">DELETE</option>
+            </select>
+            <select id="typeFilter" class="px-3 py-2 text-sm rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 focus:outline-none focus:ring-2 focus:ring-postman-500/40">
+              <option value="ALL">Valid &amp; Invalid</option>
+              <option value="Valid">Valid</option>
+              <option value="Invalid">Invalid</option>
+            </select>
+            <select id="statusFilter" class="px-3 py-2 text-sm rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 focus:outline-none focus:ring-2 focus:ring-postman-500/40">
+              <option value="ALL">Mọi trạng thái</option>
+              <option value="Passed">Passed</option>
+              <option value="Failed">Failed</option>
+              <option value="Designed">Chưa báo cáo riêng</option>
+            </select>
+          </div>
+        </div>
+        <div class="flex flex-wrap items-center justify-between gap-2 pt-1 text-xs text-slate-500 dark:text-slate-400">
+          <div>Hiển thị <strong id="visibleCount" class="text-slate-800 dark:text-slate-200">30</strong> / 30 test case • Nhấn vào từng dòng để xem chi tiết &amp; Postman Test Script</div>
+          <button id="resetStatusBtn" class="text-postman-600 dark:text-postman-500 hover:underline font-medium cursor-pointer">Khôi phục trạng thái mặc định từ PDF</button>
+        </div>
+      </div>
+
+      <!-- Test Cases Table -->
+      <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-xs overflow-hidden">
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse">
+            <thead>
+              <tr class="bg-slate-50 dark:bg-slate-800/70 border-b border-slate-200 dark:border-slate-800 text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+                <th class="py-3.5 px-4">Mã TC</th>
+                <th class="py-3.5 px-3">Nhóm / Bảng</th>
+                <th class="py-3.5 px-3">Method &amp; Endpoint</th>
+                <th class="py-3.5 px-4">Input / Điều kiện</th>
+                <th class="py-3.5 px-4">Kết quả mong đợi</th>
+                <th class="py-3.5 px-3">Loại</th>
+                <th class="py-3.5 px-4">Trạng thái</th>
+              </tr>
+            </thead>
+            <tbody id="tcTableBody" class="divide-y divide-slate-100 dark:divide-slate-800 text-sm"></tbody>
+          </table>
+        </div>
+        <div id="emptyState" class="hidden py-12 text-center text-slate-500 dark:text-slate-400">
+          Không tìm thấy test case nào phù hợp với bộ lọc hiện tại.
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 2: COLLECTION RUNNER RESULTS -->
+    <section id="tab-runner" class="tab-panel hidden space-y-6">
+      <div class="grid md:grid-cols-2 gap-4">
+        <!-- Register Runner Card -->
+        <div class="bg-white dark:bg-slate-900 rounded-2xl p-5 border border-slate-200 dark:border-slate-800 space-y-4">
+          <div class="flex items-start justify-between gap-3">
+            <div>
+              <span class="text-xs font-semibold uppercase tracking-wider text-postman-600 dark:text-postman-500">4.5.1 Collection Runner</span>
+              <h3 class="text-lg font-bold mt-0.5">Chức năng Đăng ký tài khoản</h3>
+              <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">Environment: <code class="font-mono">TestTodoLife</code> • 01 Iteration • Errors: 0</p>
+            </div>
+            <span class="px-2.5 py-1 rounded-full text-xs font-bold bg-amber-100 text-amber-800 dark:bg-amber-900/40 dark:text-amber-300">13/14 Passed</span>
+          </div>
+          <div class="w-full bg-slate-100 dark:bg-slate-800 rounded-full h-2.5 overflow-hidden">
+            <div class="bg-emerald-500 h-2.5 rounded-full" style="width: 92.85%"></div>
+          </div>
+          <div class="grid grid-cols-3 gap-2 text-center bg-slate-50 dark:bg-slate-800/60 rounded-xl p-3">
+            <div>
+              <div class="text-xs text-slate-500">Passed</div>
+              <div class="text-lg font-bold text-emerald-600 dark:text-emerald-400">13</div>
+            </div>
+            <div>
+              <div class="text-xs text-slate-500">Failed</div>
+              <div class="text-lg font-bold text-rose-600 dark:text-rose-400">1</div>
+            </div>
+            <div>
+              <div class="text-xs text-slate-500">Avg Time</div>
+              <div class="text-lg font-bold font-mono">48 ms</div>
+            </div>
+          </div>
+          <div class="text-xs text-slate-600 dark:text-slate-300 space-y-1.5 leading-relaxed">
+            <p><strong class="text-emerald-600 dark:text-emerald-400">• Passed:</strong> Các test case thiếu dữ liệu (Missing Username, Email, Password) và dữ liệu không hợp lệ (Invalid Email Format, Email Already Exists, Password Too Short) đều trả về <code class="font-mono">400</code> kèm message lỗi.</p>
+            <p><strong class="text-rose-600 dark:text-rose-400">• Failed (TC_REG_01):</strong> API trả về <code class="font-mono">201 Created</code> đúng nghiệp vụ, nhưng assertion kiểm tra trường <code class="font-mono">"message"</code> trong response bị lỗi do response chưa chứa thuộc tính này.</p>
+          </div>
+        </div>
+
+        <!-- Login Runner Card -->
+        <div class="bg-white dark:bg-slate-900 rounded-2xl p-5 border border-slate-200 dark:border-slate-800 space-y-4">
+          <div class="flex items-start justify-between gap-3">
+            <div>
+              <span class="text-xs font-semibold uppercase tracking-wider text-postman-600 dark:text-postman-500">4.5.2 Collection Runner</span>
+              <h3 class="text-lg font-bold mt-0.5">Chức năng Đăng nhập hệ thống</h3>
+              <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">Environment: <code class="font-mono">TestTodoLife</code> • 01 Iteration • Errors: 0</p>
+            </div>
+            <span class="px-2.5 py-1 rounded-full text-xs font-bold bg-amber-100 text-amber-800 dark:bg-amber-900/40 dark:text-amber-300">10/11 Passed (90.9%)</span>
+          </div>
+          <div class="w-full bg-slate-100 dark:bg-slate-800 rounded-full h-2.5 overflow-hidden">
+            <div class="bg-emerald-500 h-2.5 rounded-full" style="width: 90.9%"></div>
+          </div>
+          <div class="grid grid-cols-3 gap-2 text-center bg-slate-50 dark:bg-slate-800/60 rounded-xl p-3">
+            <div>
+              <div class="text-xs text-slate-500">Passed</div>
+              <div class="text-lg font-bold text-emerald-600 dark:text-emerald-400">10</div>
+            </div>
+            <div>
+              <div class="text-xs text-slate-500">Failed</div>
+              <div class="text-lg font-bold text-rose-600 dark:text-rose-400">1</div>
+            </div>
+            <div>
+              <div class="text-xs text-slate-500">Avg Time</div>
+              <div class="text-lg font-bold font-mono">88 ms</div>
+            </div>
+          </div>
+          <div class="text-xs text-slate-600 dark:text-slate-300 space-y-1.5 leading-relaxed">
+            <p><strong class="text-emerald-600 dark:text-emerald-400">• Passed:</strong> Xử lý chính xác các trường hợp đăng nhập thành công, sai mật khẩu, không tồn tại email và thiếu thông tin đầu vào.</p>
+            <p><strong class="text-rose-600 dark:text-rose-400">• Failed (TC_LOG_01):</strong> Lỗi duy nhất ghi nhận là thiếu trường <code class="font-mono">"message"</code> trong response khi đăng nhập thành công. Khuyến nghị bổ sung trường này ở backend hoặc điều chỉnh test script.</p>
+          </div>
+        </div>
+
+        <!-- Create Task Runner Card -->
+        <div class="bg-white dark:bg-slate-900 rounded-2xl p-5 border border-slate-200 dark:border-slate-800 space-y-4">
+          <div class="flex items-start justify-between gap-3">
+            <div>
+              <span class="text-xs font-semibold uppercase tracking-wider text-postman-600 dark:text-postman-500">4.5.3 Collection Runner</span>
+              <h3 class="text-lg font-bold mt-0.5">Chức năng Tạo công việc (Create Task)</h3>
+              <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">Environment: <code class="font-mono">TestTodoLife</code> • 01 Iteration • Errors: 0</p>
+            </div>
+            <span class="px-2.5 py-1 rounded-full text-xs font-bold bg-emerald-100 text-emerald-800 dark:bg-emerald-900/40 dark:text-emerald-300">100% Passed</span>
+          </div>
+          <div class="w-full bg-slate-100 dark:bg-slate-800 rounded-full h-2.5 overflow-hidden">
+            <div class="bg-emerald-500 h-2.5 rounded-full" style="width: 100%"></div>
+          </div>
+          <div class="grid grid-cols-3 gap-2 text-center bg-slate-50 dark:bg-slate-800/60 rounded-xl p-3">
+            <div>
+              <div class="text-xs text-slate-500">Kết quả</div>
+              <div class="text-base font-bold text-emerald-600 dark:text-emerald-400">All Passed</div>
+            </div>
+            <div>
+              <div class="text-xs text-slate-500">Errors</div>
+              <div class="text-lg font-bold">0</div>
+            </div>
+            <div>
+              <div class="text-xs text-slate-500">Avg Time</div>
+              <div class="text-lg font-bold font-mono">&lt; 30 ms</div>
+            </div>
+          </div>
+          <p class="text-xs text-slate-600 dark:text-slate-300 leading-relaxed">
+            Đáp ứng tốt 4 tiêu chí: <strong>Tính đúng đắn (Correctness)</strong>, <strong>Tính bảo mật (Security - JWT)</strong>, <strong>Kiểm tra dữ liệu đầu vào (Validation)</strong> và <strong>Hiệu năng phản hồi (Performance)</strong>.
+          </p>
+        </div>
+
+        <!-- Create Goal Runner Card -->
+        <div class="bg-white dark:bg-slate-900 rounded-2xl p-5 border border-slate-200 dark:border-slate-800 space-y-4">
+          <div class="flex items-start justify-between gap-3">
+            <div>
+              <span class="text-xs font-semibold uppercase tracking-wider text-postman-600 dark:text-postman-500">4.5.4 Collection Runner</span>
+              <h3 class="text-lg font-bold mt-0.5">Chức năng Tạo mục tiêu (Create Goal)</h3>
+              <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">Environment: <code class="font-mono">TestTodoLife</code> • 01 Iteration • Errors: 0</p>
+            </div>
+            <span class="px-2.5 py-1 rounded-full text-xs font-bold bg-emerald-100 text-emerald-800 dark:bg-emerald-900/40 dark:text-emerald-300">100% Passed</span>
+          </div>
+          <div class="w-full bg-slate-100 dark:bg-slate-800 rounded-full h-2.5 overflow-hidden">
+            <div class="bg-emerald-500 h-2.5 rounded-full" style="width: 100%"></div>
+          </div>
+          <div class="grid grid-cols-3 gap-2 text-center bg-slate-50 dark:bg-slate-800/60 rounded-xl p-3">
+            <div>
+              <div class="text-xs text-slate-500">Kết quả</div>
+              <div class="text-base font-bold text-emerald-600 dark:text-emerald-400">All Passed</div>
+            </div>
+            <div>
+              <div class="text-xs text-slate-500">Errors</div>
+              <div class="text-lg font-bold">0</div>
+            </div>
+            <div>
+              <div class="text-xs text-slate-500">Trạng thái</div>
+              <div class="text-base font-bold text-emerald-600 dark:text-emerald-400">Ổn định</div>
+            </div>
+          </div>
+          <p class="text-xs text-slate-600 dark:text-slate-300 leading-relaxed">
+            Hoạt động ổn định, kiểm tra đầy đủ validation (<code class="font-mono">title</code>, <code class="font-mono">deadline</code>, <code class="font-mono">category</code>, <code class="font-mono">milestones</code>) và xác thực JWT, sẵn sàng cho kiểm thử tích hợp và triển khai thực tế.
+          </p>
+        </div>
+      </div>
+
+      <!-- Video Demo Links -->
+      <div class="bg-white dark:bg-slate-900 rounded-2xl p-5 border border-slate-200 dark:border-slate-800 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div>
+          <h3 class="font-bold text-base">4.5.5 Video Demo Thực Nghiệm Postman</h3>
+          <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">Trích xuất từ báo cáo tiểu luận kiểm thử API website TodoLife</p>
+        </div>
+        <div class="flex flex-wrap gap-2.5">
+          <a href="https://www.youtube.com/watch?v=Zwg0RnQWBRg" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-semibold bg-rose-600 text-white hover:bg-rose-700 transition">
+            Xem trên YouTube
+          </a>
+          <a href="https://drive.google.com/file/d/1JIlCdIVPvwE2ezAEASXK2ErVt517RHZT/view?usp=drive_link" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-semibold bg-slate-800 dark:bg-slate-700 text-white hover:bg-slate-900 dark:hover:bg-slate-600 transition">
+            Xem trên Google Drive
+          </a>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 3: API DOCUMENTATION -->
+    <section id="tab-api" class="tab-panel hidden space-y-6">
+      <div class="bg-white dark:bg-slate-900 rounded-2xl p-5 border border-slate-200 dark:border-slate-800 space-y-3">
+        <h2 class="text-lg font-bold">Kiến trúc &amp; Quy ước hệ thống TodoLife API</h2>
+        <div class="grid sm:grid-cols-2 lg:grid-cols-4 gap-3 text-xs">
+          <div class="p-3 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200/70 dark:border-slate-700/60">
+            <div class="text-slate-500 dark:text-slate-400">Tech Stack</div>
+            <div class="font-semibold mt-1">Node.js • Express.js • TypeScript</div>
+          </div>
+          <div class="p-3 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200/70 dark:border-slate-700/60">
+            <div class="text-slate-500 dark:text-slate-400">Kiến trúc &amp; Docs</div>
+            <div class="font-semibold mt-1">Mô hình MVC • RESTful • Swagger</div>
+          </div>
+          <div class="p-3 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200/70 dark:border-slate-700/60">
+            <div class="text-slate-500 dark:text-slate-400">Xác thực</div>
+            <div class="font-semibold font-mono mt-1">Authorization: Bearer &lt;token&gt;</div>
+          </div>
+          <div class="p-3 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200/70 dark:border-slate-700/60">
+            <div class="text-slate-500 dark:text-slate-400">Định dạng dữ liệu</div>
+            <div class="font-semibold font-mono mt-1">Content-Type: application/json</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 overflow-hidden">
+        <div class="px-5 py-4 border-b border-slate-200 dark:border-slate-800">
+          <h3 class="font-bold text-base">Danh sách 13 Endpoint của TodoLife (Chương 3)</h3>
+        </div>
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse text-sm">
+            <thead>
+              <tr class="bg-slate-50 dark:bg-slate-800/70 border-b border-slate-200 dark:border-slate-800 text-xs font-semibold uppercase text-slate-500 dark:text-slate-400">
+                <th class="py-3 px-4">Nhóm</th>
+                <th class="py-3 px-3">Method</th>
+                <th class="py-3 px-4">Endpoint</th>
+                <th class="py-3 px-4">Mô tả chức năng</th>
+                <th class="py-3 px-4">Xác thực</th>
+              </tr>
+            </thead>
+            <tbody id="apiTableBody" class="divide-y divide-slate-100 dark:divide-slate-800"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Detail Modal -->
+  <div id="tcModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-950/60 backdrop-blur-xs">
+    <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 max-w-2xl w-full max-h-[90vh] overflow-y-auto shadow-2xl">
+      <div class="sticky top-0 bg-white dark:bg-slate-900 px-6 py-4 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between gap-4">
+        <div class="flex items-center gap-2.5 min-w-0">
+          <span id="modalMethod" class="px-2.5 py-0.5 rounded-md text-xs font-bold font-mono border">POST</span>
+          <h3 id="modalId" class="text-lg font-bold font-mono truncate">TC_REG_01</h3>
+        </div>
+        <button id="closeModal" class="p-1.5 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-500 cursor-pointer">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18 18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+      <div class="p-6 space-y-4 text-sm">
+        <div class="grid sm:grid-cols-2 gap-3">
+          <div class="p-3 rounded-xl bg-slate-50 dark:bg-slate-800/60">
+            <div class="text-xs text-slate-500 dark:text-slate-400">Endpoint</div>
+            <div id="modalEndpoint" class="font-mono font-semibold mt-0.5 break-all"></div>
+          </div>
+          <div class="p-3 rounded-xl bg-slate-50 dark:bg-slate-800/60">
+            <div class="text-xs text-slate-500 dark:text-slate-400">Nhóm / Bảng trong PDF</div>
+            <div id="modalTable" class="font-semibold mt-0.5"></div>
+          </div>
+        </div>
+
+        <div>
+          <div class="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1">Input / Điều kiện kiểm thử</div>
+          <div id="modalInput" class="p-3.5 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700/60"></div>
+        </div>
+
+        <div>
+          <div class="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1">Kết quả mong đợi (Expected Result)</div>
+          <div id="modalExpected" class="p-3.5 rounded-xl bg-emerald-50/70 dark:bg-emerald-950/30 border border-emerald-200 dark:border-emerald-900/50 text-emerald-900 dark:text-emerald-200"></div>
+        </div>
+
+        <div id="modalNoteWrap" class="hidden">
+          <div class="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1">Ghi chú kết quả thực nghiệm (Mục 4.5)</div>
+          <div id="modalNote" class="p-3.5 rounded-xl bg-amber-50 dark:bg-amber-950/30 border border-amber-200 dark:border-amber-900/50 text-amber-900 dark:text-amber-200"></div>
+        </div>
+
+        <div>
+          <div class="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1">Postman Test Script (JavaScript tham khảo)</div>
+          <pre id="modalScript" class="p-3.5 rounded-xl bg-slate-900 text-slate-100 text-xs overflow-x-auto leading-relaxed"></pre>
+        </div>
+
+        <div class="pt-2 border-t border-slate-200 dark:border-slate-800 flex flex-wrap items-center justify-between gap-3">
+          <span class="text-xs text-slate-500 dark:text-slate-400">Cập nhật trạng thái kiểm thử cục bộ:</span>
+          <div class="flex gap-2">
+            <button data-set-status="Passed" class="status-action px-3 py-1.5 rounded-lg text-xs font-semibold bg-emerald-100 text-emerald-800 hover:bg-emerald-200 dark:bg-emerald-900/40 dark:text-emerald-300 cursor-pointer">Đánh dấu Passed</button>
+            <button data-set-status="Failed" class="status-action px-3 py-1.5 rounded-lg text-xs font-semibold bg-rose-100 text-rose-800 hover:bg-rose-200 dark:bg-rose-900/40 dark:text-rose-300 cursor-pointer">Đánh dấu Failed</button>
+            <button data-set-status="Designed" class="status-action px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 dark:bg-slate-800 dark:text-slate-300 cursor-pointer">Chưa chạy</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const TEST_CASES = [
+      // Bảng 4: Đăng ký tài khoản (POST /auth/register)
+      {
+        id: 'TC_REG_01', module: 'register', table: 'Bảng 4 • Đăng ký tài khoản',
+        method: 'POST', endpoint: '/auth/register',
+        input: 'username hợp lệ, email hợp lệ, password hợp lệ',
+        expected: 'Status 201/200, đăng ký thành công',
+        type: 'Valid', defaultStatus: 'Failed',
+        note: 'Mục 4.5.1: Trả về status 201 Created thành công, nhưng test kiểm tra sự tồn tại của trường "message" trong response bị Failed do response không chứa thuộc tính này.',
+        expectedCode: '201'
+      },
+      {
+        id: 'TC_REG_02', module: 'register', table: 'Bảng 4 • Đăng ký tài khoản',
+        method: 'POST', endpoint: '/auth/register',
+        input: 'Thiếu username',
+        expected: 'Status 400, báo lỗi username bắt buộc',
+        type: 'Invalid', defaultStatus: 'Passed',
+        note: 'Mục 4.5.1: Trả về status 400 và có message lỗi phù hợp (Passed).',
+        expectedCode: '400'
+      },
+      {
+        id: 'TC_REG_03', module: 'register', table: 'Bảng 4 • Đăng ký tài khoản',
+        method: 'POST', endpoint: '/auth/register',
+        input: 'Thiếu email',
+        expected: 'Status 400, báo lỗi email bắt buộc',
+        type: 'Invalid', defaultStatus: 'Passed',
+        note: 'Mục 4.5.1: Trả về status 400 và có message lỗi phù hợp (Passed).',
+        expectedCode: '400'
+      },
+      {
+        id: 'TC_REG_04', module: 'register', table: 'Bảng 4 • Đăng ký tài khoản',
+        method: 'POST', endpoint: '/auth/register',
+        input: 'Thiếu password',
+        expected: 'Status 400, báo lỗi password bắt buộc',
+        type: 'Invalid', defaultStatus: 'Passed',
+        note: 'Mục 4.5.1: Trả về status 400 và có message lỗi phù hợp (Passed).',
+        expectedCode: '400'
+      },
+      {
+        id: 'TC_REG_05', module: 'register', table: 'Bảng 4 • Đăng ký tài khoản',
+        method: 'POST', endpoint: '/auth/register',
+        input: 'Email sai định dạng (vd: abc123)',
+        expected: 'Status 400, báo lỗi email không hợp lệ',
+        type: 'Invalid', defaultStatus: 'Passed',
+        note: 'Mục 4.5.1: Trả về status 400 và có thông báo lỗi email không hợp lệ (Passed).',
+        expectedCode: '400'
+      },
+      {
+        id: 'TC_REG_06', module: 'register', table: 'Bảng 4 • Đăng ký tài khoản',
+        method: 'POST', endpoint: '/auth/register',
+        input: 'Email đã tồn tại trong hệ thống',
+        expected: 'Status 409/400, báo lỗi email đã được sử dụng',
+        type: 'Invalid', defaultStatus: 'Passed',
+        note: 'Mục 4.5.1: Trả về 400/409 và có thông báo lỗi email đã tồn tại (Passed).',
+        expectedCode: '400'
+      },
+      {
+        id: 'TC_REG_07', module: 'register', table: 'Bảng 4 • Đăng ký tài khoản',
+        method: 'POST', endpoint: '/auth/register',
+        input: 'Password quá ngắn (vd < 6 ký tự)',
+        expected: 'Status 400, báo lỗi password không đủ mạnh',
+        type: 'Invalid', defaultStatus: 'Passed',
+        note: 'Mục 4.5.1: Trả về 400 và có thông báo lỗi password quá ngắn (Passed).',
+        expectedCode: '400'
+      },
+
+      // Bảng 5: Đăng nhập hệ thống (POST /auth/login)
+      {
+        id: 'TC_LOG_01', module: 'login', table: 'Bảng 5 • Đăng nhập hệ thống',
+        method: 'POST', endpoint: '/auth/login',
+        input: 'Email đúng + password đúng',
+        expected: 'Status 200, trả về token JWT',
+        type: 'Valid', defaultStatus: 'Failed',
+        note: 'Mục 4.5.2: Đăng nhập thành công và trả về JWT token, nhưng assertion kiểm tra trường "message" trong response bị Failed.',
+        expectedCode: '200'
+      },
+      {
+        id: 'TC_LOG_02', module: 'login', table: 'Bảng 5 • Đăng nhập hệ thống',
+        method: 'POST', endpoint: '/auth/login',
+        input: 'Email đúng + password sai',
+        expected: 'Status 401, báo lỗi sai mật khẩu',
+        type: 'Invalid', defaultStatus: 'Passed',
+        note: 'Mục 4.5.2: Hệ thống xử lý đúng trường hợp sai mật khẩu (Passed).',
+        expectedCode: '401'
+      },
+      {
+        id: 'TC_LOG_03', module: 'login', table: 'Bảng 5 • Đăng nhập hệ thống',
+        method: 'POST', endpoint: '/auth/login',
+        input: 'Email không tồn tại',
+        expected: 'Status 401/404, báo lỗi tài khoản không tồn tại',
+        type: 'Invalid', defaultStatus: 'Passed',
+        note: 'Mục 4.5.2: Hệ thống xử lý đúng trường hợp email không tồn tại (Passed).',
+        expectedCode: '401'
+      },
+      {
+        id: 'TC_LOG_04', module: 'login', table: 'Bảng 5 • Đăng nhập hệ thống',
+        method: 'POST', endpoint: '/auth/login',
+        input: 'Thiếu email',
+        expected: 'Status 400, báo lỗi thiếu email',
+        type: 'Invalid', defaultStatus: 'Passed',
+        note: 'Mục 4.5.2: Hệ thống xử lý đúng trường hợp thiếu email (Passed).',
+        expectedCode: '400'
+      },
+      {
+        id: 'TC_LOG_05', module: 'login', table: 'Bảng 5 • Đăng nhập hệ thống',
+        method: 'POST', endpoint: '/auth/login',
+        input: 'Thiếu password',
+        expected: 'Status 400, báo lỗi thiếu password',
+        type: 'Invalid', defaultStatus: 'Passed',
+        note: 'Mục 4.5.2: Hệ thống xử lý đúng trường hợp thiếu password (Passed).',
+        expectedCode: '400'
+      },
+
+      // Bảng 6: Lấy danh sách công việc (GET /tasks)
+      {
+        id: 'TC_TASK_GET_01', module: 'tasks', table: 'Bảng 6 • Lấy danh sách công việc',
+        method: 'GET', endpoint: '/tasks',
+        input: 'Token hợp lệ',
+        expected: '200, trả về danh sách task (có thể rỗng hoặc có dữ liệu)',
+        type: 'Valid', defaultStatus: 'Designed',
+        note: '',
+        expectedCode: '200'
+      },
+      {
+        id: 'TC_TASK_GET_02', module: 'tasks', table: 'Bảng 6 • Lấy danh sách công việc',
+        method: 'GET', endpoint: '/tasks',
+        input: 'Không có token / token sai',
+        expected: '401 Unauthorized',
+        type: 'Invalid', defaultStatus: 'Designed',
+        note: '',
+        expectedCode: '401'
+      },
+
+      // Bảng 7: Tạo công việc mới (POST /tasks)
+      {
+        id: 'TC_TASK_ADD_01', module: 'tasks', table: 'Bảng 7 • Tạo công việc mới',
+        method: 'POST', endpoint: '/tasks',
+        input: 'Token hợp lệ + dữ liệu hợp lệ',
+        expected: '201/200, tạo task thành công',
+        type: 'Valid', defaultStatus: 'Passed',
+        note: 'Mục 4.5.3: Toàn bộ test case chức năng Create Task đều Passed, Errors = 0, thời gian phản hồi trung bình < 30 ms.',
+        expectedCode: '201'
+      },
+      {
+        id: 'TC_TASK_ADD_02', module: 'tasks', table: 'Bảng 7 • Tạo công việc mới',
+        method: 'POST', endpoint: '/tasks',
+        input: 'status hoặc priority không hợp lệ',
+        expected: '400, báo lỗi dữ liệu không hợp lệ',
+        type: 'Invalid', defaultStatus: 'Passed',
+        note: 'Mục 4.5.3: Toàn bộ test case chức năng Create Task đều Passed.',
+        expectedCode: '400'
+      },
+      {
+        id: 'TC_TASK_ADD_03', module: 'tasks', table: 'Bảng 7 • Tạo công việc mới',
+        method: 'POST', endpoint: '/tasks',
+        input: 'Không có token / token sai',
+        expected: '401 Unauthorized',
+        type: 'Invalid', defaultStatus: 'Passed',
+        note: 'Mục 4.5.3: Toàn bộ test case chức năng Create Task đều Passed.',
+        expectedCode: '401'
+      },
+
+      // Bảng 8: Cập nhật công việc (PUT /tasks/:id)
+      {
+        id: 'TC_TASK_UPD_01', module: 'tasks', table: 'Bảng 8 • Cập nhật công việc',
+        method: 'PUT', endpoint: '/tasks/:id',
+        input: 'Token hợp lệ + id tồn tại + dữ liệu hợp lệ',
+        expected: '200, cập nhật thành công',
+        type: 'Valid', defaultStatus: 'Designed',
+        note: '',
+        expectedCode: '200'
+      },
+      {
+        id: 'TC_TASK_UPD_02', module: 'tasks', table: 'Bảng 8 • Cập nhật công việc',
+        method: 'PUT', endpoint: '/tasks/:id',
+        input: 'Token hợp lệ + id không tồn tại',
+        expected: '404, không tìm thấy task',
+        type: 'Invalid', defaultStatus: 'Designed',
+        note: '',
+        expectedCode: '404'
+      },
+      {
+        id: 'TC_TASK_UPD_03', module: 'tasks', table: 'Bảng 8 • Cập nhật công việc',
+        method: 'PUT', endpoint: '/tasks/:id',
+        input: 'Token hợp lệ + status sai',
+        expected: '400, báo lỗi status không hợp lệ',
+        type: 'Invalid', defaultStatus: 'Designed',
+        note: '',
+        expectedCode: '400'
+      },
+      {
+        id: 'TC_TASK_UPD_04', module: 'tasks', table: 'Bảng 8 • Cập nhật công việc',
+        method: 'PUT', endpoint: '/tasks/:id',
+        input: 'Không có token / token sai',
+        expected: '401 Unauthorized',
+        type: 'Invalid', defaultStatus: 'Designed',
+        note: '',
+        expectedCode: '401'
+      },
+
+      // Bảng 9: Xóa công việc (DELETE /tasks/:id)
+      {
+        id: 'TC_TASK_DEL_01', module: 'tasks', table: 'Bảng 9 • Xóa công việc',
+        method: 'DELETE', endpoint: '/tasks/:id',
+        input: 'Token hợp lệ + id tồn tại',
+        expected: '200, xóa thành công',
+        type: 'Valid', defaultStatus: 'Designed',
+        note: '',
+        expectedCode: '200'
+      },
+      {
+        id: 'TC_TASK_DEL_02', module: 'tasks', table: 'Bảng 9 • Xóa công việc',
+        method: 'DELETE', endpoint: '/tasks/:id',
+        input: 'Token hợp lệ + id không tồn tại',
+        expected: '404, không tìm thấy task',
+        type: 'Invalid', defaultStatus: 'Designed',
+        note: '',
+        expectedCode: '404'
+      },
+      {
+        id: 'TC_TASK_DEL_03', module: 'tasks', table: 'Bảng 9 • Xóa công việc',
+        method: 'DELETE', endpoint: '/tasks/:id',
+        input: 'Không có token / token sai',
+        expected: '401 Unauthorized',
+        type: 'Invalid', defaultStatus: 'Designed',
+        note: '',
+        expectedCode: '401'
+      },
+
+      // Bảng 10: Quản lý mục tiêu (Goals)
+      {
+        id: 'TC_GOAL_01', module: 'goals', table: 'Bảng 10 • Quản lý mục tiêu',
+        method: 'POST', endpoint: '/goals',
+        input: 'Token hợp lệ + body đầy đủ (title, deadline, category, milestones...)',
+        expected: '201/200, tạo mục tiêu mới thành công',
+        type: 'Valid', defaultStatus: 'Passed',
+        note: 'Mục 4.5.4: Toàn bộ test case chức năng Create Goal đều Passed, Errors = 0.',
+        expectedCode: '201'
+      },
+      {
+        id: 'TC_GOAL_02', module: 'goals', table: 'Bảng 10 • Quản lý mục tiêu',
+        method: 'POST', endpoint: '/goals',
+        input: 'Token hợp lệ nhưng thiếu title',
+        expected: '400 Bad Request, báo lỗi thiếu dữ liệu bắt buộc',
+        type: 'Invalid', defaultStatus: 'Passed',
+        note: 'Mục 4.5.4: Toàn bộ test case chức năng Create Goal đều Passed.',
+        expectedCode: '400'
+      },
+      {
+        id: 'TC_GOAL_03', module: 'goals', table: 'Bảng 10 • Quản lý mục tiêu',
+        method: 'GET', endpoint: '/goals',
+        input: 'Token hợp lệ',
+        expected: '200, trả về danh sách mục tiêu của user',
+        type: 'Valid', defaultStatus: 'Designed',
+        note: '',
+        expectedCode: '200'
+      },
+      {
+        id: 'TC_GOAL_04', module: 'goals', table: 'Bảng 10 • Quản lý mục tiêu',
+        method: 'GET', endpoint: '/goals/:id',
+        input: 'Token hợp lệ + id không tồn tại',
+        expected: '404 Not Found',
+        type: 'Invalid', defaultStatus: 'Designed',
+        note: '',
+        expectedCode: '404'
+      },
+      {
+        id: 'TC_GOAL_05', module: 'goals', table: 'Bảng 10 • Quản lý mục tiêu',
+        method: 'PUT', endpoint: '/goals/:id',
+        input: 'Token hợp lệ + id tồn tại + cập nhật title/deadline',
+        expected: '200, cập nhật mục tiêu thành công',
+        type: 'Valid', defaultStatus: 'Designed',
+        note: '',
+        expectedCode: '200'
+      },
+      {
+        id: 'TC_GOAL_06', module: 'goals', table: 'Bảng 10 • Quản lý mục tiêu',
+        method: 'DELETE', endpoint: '/goals/:id',
+        input: 'Token hợp lệ + id tồn tại',
+        expected: '200, xóa mục tiêu thành công',
+        type: 'Valid', defaultStatus: 'Designed',
+        note: '',
+        expectedCode: '200'
+      }
+    ];
+
+    const API_ENDPOINTS = [
+      { group: 'Authentication', method: 'POST', path: '/auth/register', desc: 'Đăng ký tài khoản mới (username, email, password)', auth: 'Public' },
+      { group: 'Authentication', method: 'POST', path: '/auth/login', desc: 'Đăng nhập và nhận JWT token xác thực', auth: 'Public' },
+      { group: 'Authentication', method: 'PUT', path: '/auth/profile', desc: 'Cập nhật thông tin hồ sơ người dùng', auth: 'Bearer JWT' },
+      { group: 'Tasks', method: 'GET', path: '/tasks', desc: 'Lấy danh sách công việc của người dùng hiện tại', auth: 'Bearer JWT' },
+      { group: 'Tasks', method: 'POST', path: '/tasks', desc: 'Tạo công việc mới (status, priority, subtasks...)', auth: 'Bearer JWT' },
+      { group: 'Tasks', method: 'PUT', path: '/tasks/:id', desc: 'Cập nhật nội dung, trạng thái hoặc thời gian task', auth: 'Bearer JWT' },
+      { group: 'Tasks', method: 'DELETE', path: '/tasks/:id', desc: 'Xóa một công việc theo _id', auth: 'Bearer JWT' },
+      { group: 'Tasks', method: 'PATCH', path: '/tasks/:id/toggle', desc: 'Chuyển nhanh trạng thái task giữa todo và done', auth: 'Bearer JWT' },
+      { group: 'Goals', method: 'GET', path: '/goals', desc: 'Lấy danh sách mục tiêu dài hạn của người dùng', auth: 'Bearer JWT' },
+      { group: 'Goals', method: 'POST', path: '/goals', desc: 'Tạo mục tiêu mới (title, deadline, category, motivation, milestones)', auth: 'Bearer JWT' },
+      { group: 'Goals', method: 'PUT', path: '/goals/:id', desc: 'Cập nhật thông tin mục tiêu hoặc milestones', auth: 'Bearer JWT' },
+      { group: 'Goals', method: 'DELETE', path: '/goals/:id', desc: 'Xóa một mục tiêu theo _id', auth: 'Bearer JWT' },
+      { group: 'Goals', method: 'PATCH', path: '/goals/:id/milestones/:milestoneId/toggle', desc: 'Chuyển trạng thái hoàn thành của Milestone trong Goal', auth: 'Bearer JWT' }
+    ];
+
+    const STORAGE_KEY = 'todolife_tc_statuses_v1';
+    let savedStatuses = JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}');
+    let activeTcId = null;
+
+    function getStatus(tc) {
+      return savedStatuses[tc.id] || tc.defaultStatus;
+    }
+
+    function statusBadge(status) {
+      if (status === 'Passed') {
+        return '<span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-emerald-100 text-emerald-800 dark:bg-emerald-900/40 dark:text-emerald-300"><span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>Passed</span>';
+      }
+      if (status === 'Failed') {
+        return '<span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-rose-100 text-rose-800 dark:bg-rose-900/40 dark:text-rose-300"><span class="w-1.5 h-1.5 rounded-full bg-rose-500"></span>Failed</span>';
+      }
+      return '<span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-medium bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-400"><span class="w-1.5 h-1.5 rounded-full bg-slate-400"></span>Thiết kế</span>';
+    }
+
+    function typeBadge(type) {
+      if (type === 'Valid') {
+        return '<span class="px-2 py-0.5 rounded-md text-xs font-medium bg-sky-100 text-sky-800 dark:bg-sky-900/40 dark:text-sky-300">Valid</span>';
+      }
+      return '<span class="px-2 py-0.5 rounded-md text-xs font-medium bg-amber-100 text-amber-800 dark:bg-amber-900/40 dark:text-amber-300">Invalid</span>';
+    }
+
+    function updateStats() {
+      let passed = 0, failed = 0;
+      TEST_CASES.forEach(tc => {
+        const s = getStatus(tc);
+        if (s === 'Passed') passed++;
+        else if (s === 'Failed') failed++;
+      });
+      const executed = passed + failed;
+      document.getElementById('statTotal').textContent = TEST_CASES.length;
+      document.getElementById('statPassed').textContent = passed;
+      document.getElementById('statFailed').textContent = failed;
+      document.getElementById('statPassRate').textContent = executed ? `${Math.round((passed / executed) * 100)}% đã chạy` : '0%';
+    }
+
+    function getFilteredCases() {
+      const q = document.getElementById('searchInput').value.trim().toLowerCase();
+      const mod = document.getElementById('moduleFilter').value;
+      const met = document.getElementById('methodFilter').value;
+      const typ = document.getElementById('typeFilter').value;
+      const st = document.getElementById('statusFilter').value;
+
+      return TEST_CASES.filter(tc => {
+        if (mod !== 'ALL' && tc.module !== mod) return false;
+        if (met !== 'ALL' && tc.method !== met) return false;
+        if (typ !== 'ALL' && tc.type !== typ) return false;
+        if (st !== 'ALL' && getStatus(tc) !== st) return false;
+        if (q) {
+          const hay = `${tc.id} ${tc.table} ${tc.method} ${tc.endpoint} ${tc.input} ${tc.expected}`.toLowerCase();
+          if (!hay.includes(q)) return false;
+        }
+        return true;
+      });
+    }
+
+    function renderTable() {
+      const list = getFilteredCases();
+      const tbody = document.getElementById('tcTableBody');
+      const empty = document.getElementById('emptyState');
+      document.getElementById('visibleCount').textContent = list.length;
+
+      if (!list.length) {
+        tbody.innerHTML = '';
+        empty.classList.remove('hidden');
+        return;
+      }
+      empty.classList.add('hidden');
+
+      tbody.innerHTML = list.map(tc => {
+        const st = getStatus(tc);
+        return `
+          <tr data-id="${tc.id}" class="tc-row hover:bg-slate-50 dark:hover:bg-slate-800/50 transition cursor-pointer">
+            <td class="py-3.5 px-4 font-mono font-semibold text-xs text-slate-900 dark:text-slate-100 whitespace-nowrap">${tc.id}</td>
+            <td class="py-3.5 px-3 text-xs text-slate-500 dark:text-slate-400 whitespace-nowrap">${tc.table}</td>
+            <td class="py-3.5 px-3 whitespace-nowrap">
+              <span class="inline-block px-2 py-0.5 rounded text-[11px] font-bold font-mono border method-${tc.method}">${tc.method}</span>
+              <code class="ml-1.5 text-xs text-slate-700 dark:text-slate-300">${tc.endpoint}</code>
+            </td>
+            <td class="py-3.5 px-4 text-slate-700 dark:text-slate-300 min-w-[200px]">${tc.input}</td>
+            <td class="py-3.5 px-4 text-slate-700 dark:text-slate-300 min-w-[220px]">${tc.expected}</td>
+            <td class="py-3.5 px-3 whitespace-nowrap">${typeBadge(tc.type)}</td>
+            <td class="py-3.5 px-4 whitespace-nowrap">${statusBadge(st)}</td>
+          </tr>
+        `;
+      }).join('');
+
+      document.querySelectorAll('.tc-row').forEach(row => {
+        row.addEventListener('click', () => openModal(row.dataset.id));
+      });
+    }
+
+    function buildPostmanScript(tc) {
+      const code = tc.expectedCode || '200';
+      let extra = '';
+      if (tc.id === 'TC_REG_01' || tc.id === 'TC_LOG_01') {
+        extra = `\npm.test("Response contains message field", function () {\n    const jsonData = pm.response.json();\n    pm.expect(jsonData).to.have.property("message");\n});`;
+      }
+      if (tc.id === 'TC_LOG_01') {
+        extra += `\npm.test("Save JWT token to environment", function () {\n    const jsonData = pm.response.json();\n    pm.expect(jsonData).to.have.property("token");\n    pm.environment.set("token", jsonData.token);\n});`;
+      }
+      return `pm.test("${tc.id} - Status code is ${code}", function () {\n    pm.response.to.have.status(${code});\n});\n\npm.test("Response time is acceptable", function () {\n    pm.expect(pm.response.responseTime).to.be.below(500);\n});${extra}`;
+    }
+
+    function openModal(id) {
+      const tc = TEST_CASES.find(x => x.id === id);
+      if (!tc) return;
+      activeTcId = id;
+
+      const m = document.getElementById('modalMethod');
+      m.textContent = tc.method;
+      m.className = `px-2.5 py-0.5 rounded-md text-xs font-bold font-mono border method-${tc.method}`;
+
+      document.getElementById('modalId').textContent = tc.id;
+      document.getElementById('modalEndpoint').textContent = `{{baseUrl}}${tc.endpoint}`;
+      document.getElementById('modalTable').textContent = tc.table;
+      document.getElementById('modalInput').textContent = tc.input;
+      document.getElementById('modalExpected').textContent = tc.expected;
+      document.getElementById('modalScript').textContent = buildPostmanScript(tc);
+
+      const noteWrap = document.getElementById('modalNoteWrap');
+      if (tc.note) {
+        noteWrap.classList.remove('hidden');
+        document.getElementById('modalNote').textContent = tc.note;
+      } else {
+        noteWrap.classList.add('hidden');
+      }
+
+      const modal = document.getElementById('tcModal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeModal() {
+      const modal = document.getElementById('tcModal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+      activeTcId = null;
+    }
+
+    function renderApiTable() {
+      document.getElementById('apiTableBody').innerHTML = API_ENDPOINTS.map(ep => `
+        <tr class="hover:bg-slate-50 dark:hover:bg-slate-800/50">
+          <td class="py-3 px-4 font-semibold text-xs text-slate-600 dark:text-slate-300">${ep.group}</td>
+          <td class="py-3 px-3"><span class="px-2 py-0.5 rounded text-[11px] font-bold font-mono border method-${ep.method}">${ep.method}</span></td>
+          <td class="py-3 px-4 font-mono text-xs text-slate-800 dark:text-slate-200">${ep.path}</td>
+          <td class="py-3 px-4 text-slate-600 dark:text-slate-300">${ep.desc}</td>
+          <td class="py-3 px-4 text-xs font-mono">${ep.auth === 'Public' ? '<span class="text-slate-500">Public</span>' : '<span class="text-postman-600 dark:text-postman-500 font-semibold">Bearer JWT</span>'}</td>
+        </tr>
+      `).join('');
+    }
+
+    // Event listeners
+    ['searchInput', 'moduleFilter', 'methodFilter', 'typeFilter', 'statusFilter'].forEach(id => {
+      document.getElementById(id).addEventListener('input', renderTable);
+      document.getElementById(id).addEventListener('change', renderTable);
+    });
+
+    document.getElementById('closeModal').addEventListener('click', closeModal);
+    document.getElementById('tcModal').addEventListener('click', e => {
+      if (e.target.id === 'tcModal') closeModal();
+    });
+    document.addEventListener('keydown', e => {
+      if (e.key === 'Escape') closeModal();
+    });
+
+    document.querySelectorAll('.status-action').forEach(btn => {
+      btn.addEventListener('click', () => {
+        if (!activeTcId) return;
+        savedStatuses[activeTcId] = btn.dataset.setStatus;
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(savedStatuses));
+        updateStats();
+        renderTable();
+        closeModal();
+      });
+    });
+
+    document.getElementById('resetStatusBtn').addEventListener('click', () => {
+      savedStatuses = {};
+      localStorage.removeItem(STORAGE_KEY);
+      updateStats();
+      renderTable();
+    });
+
+    document.getElementById('exportCsvBtn').addEventListener('click', () => {
+      const rows = getFilteredCases();
+      const headers = ['Ma_TC', 'Nhom', 'Method', 'Endpoint', 'Input_Dieu_Kien', 'Ket_Qua_Mong_Doi', 'Loai', 'Trang_Thai'];
+      const esc = v => `"${String(v).replace(/"/g, '""')}"`;
+      const csv = [headers.join(',')].concat(
+        rows.map(r => [r.id, r.table, r.method, r.endpoint, r.input, r.expected, r.type, getStatus(r)].map(esc).join(','))
+      ).join('\n');
+      const blob = new Blob(['\uFEFF' + csv], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'todolife-testcases.csv';
+      a.click();
+      URL.revokeObjectURL(url);
+    });
+
+    document.querySelectorAll('.tab-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const target = btn.dataset.tab;
+        document.querySelectorAll('.tab-btn').forEach(b => {
+          b.classList.remove('border-postman-500', 'text-postman-600', 'dark:text-postman-500', 'font-semibold');
+          b.classList.add('border-transparent', 'text-slate-500', 'dark:text-slate-400', 'font-medium');
+        });
+        btn.classList.add('border-postman-500', 'text-postman-600', 'dark:text-postman-500', 'font-semibold');
+        btn.classList.remove('border-transparent', 'text-slate-500', 'dark:text-slate-400', 'font-medium');
+
+        document.querySelectorAll('.tab-panel').forEach(p => p.classList.add('hidden'));
+        document.getElementById(`tab-${target}`).classList.remove('hidden');
+      });
+    });
+
+    document.getElementById('themeToggle').addEventListener('click', () => {
+      document.documentElement.classList.toggle('dark');
+    });
+
+    // Init
+    updateStats();
+    renderTable();
+    renderApiTable();
+  </script>
+</body>
+</html>
